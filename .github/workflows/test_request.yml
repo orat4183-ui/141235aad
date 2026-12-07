@@ -6,46 +6,47 @@ on:
 jobs:
   run-requests:
     runs-on: ubuntu-latest
-    
+
     # 自由に変更できる設定値
     env:
-      INTERVAL_SECONDS: 1   # 交互に送る際の間隔（秒）
-      REPEAT_COUNT: 50       # 繰り返す回数（セット数）
+      INTERVAL_SECONDS: 1 # 交互に送る際の間隔（秒）
+      REPEAT_COUNT: 50 # 繰り返す回数（セット数）
       ROOM_ID: "2278954"
       ACTOR_ID: "17880157"
       SESSION_KEY: "key6b0bc7d2d75f2938856495"
+      MEMBERSHIP_TOKEN: "f6aee70b8e8427fec30eaa96036d9f8e565ffb92dbf01745960a9cf0b716632b"
 
     steps:
       - name: Send alternating POST requests
         run: |
           URL="https://zinro.net/m/player.php"
-          
+
           echo "=== 処理を開始します (全 ${{ env.REPEAT_COUNT }} 回 / 間隔 ${{ env.INTERVAL_SECONDS }} 秒) ==="
-          
+
           for ((i=1; i<=${{ env.REPEAT_COUNT }}; i++)); do
             echo "--- 実行回数: $i / ${{ env.REPEAT_COUNT }} ---"
-            
+
             # 1. play の送信
             echo "Sending 'play' request..."
             curl -s -X POST "$URL" \
               -b "session_key=${{ env.SESSION_KEY }}" \
-              -d "mode=switch_participation&room_id=${{ env.ROOM_ID }}&actor_id=${{ env.ACTOR_ID }}&participation=play"
+              -d "mode=switch_participation&membership_token=${{ env.MEMBERSHIP_TOKEN }}&room_id=${{ env.ROOM_ID }}&actor_id=${{ env.ACTOR_ID }}&participation=play"
             echo ""
-            
+
             # 指定秒数待機
             sleep ${{ env.INTERVAL_SECONDS }}
-            
+
             # 2. watch の送信
             echo "Sending 'watch' request..."
             curl -s -X POST "$URL" \
               -b "session_key=${{ env.SESSION_KEY }}" \
-              -d "mode=switch_participation&room_id=${{ env.ROOM_ID }}&actor_id=${{ env.ACTOR_ID }}&participation=watch"
+              -d "mode=switch_participation&membership_token=${{ env.MEMBERSHIP_TOKEN }}&room_id=${{ env.ROOM_ID }}&actor_id=${{ env.ACTOR_ID }}&participation=watch"
             echo ""
-            
+
             # 最後の回でなければ待機する
             if [ $i -lt ${{ env.REPEAT_COUNT }} ]; then
               sleep ${{ env.INTERVAL_SECONDS }}
             fi
           done
-          
+
           echo "=== すべての処理が完了しました ==="
